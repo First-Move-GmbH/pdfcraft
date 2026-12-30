@@ -34,7 +34,13 @@ fn info(version: Option<&str>) -> AboutInfo {
             .iter()
             .enumerate()
             .map(|(i, l)| {
+                #[cfg(not(feature = "snoopi"))]
                 let label = if i == 0 { tl!("Join our Discord") } else { tl!(l.label) };
+                #[cfg(feature = "snoopi")]
+                let label = {
+                    let _ = i;
+                    tl!(l.label)
+                };
                 AboutLink::new(label.to_string(), l.url).icon(IconId::new(l.icon))
             })
             .chain(std::iter::once(copy)),

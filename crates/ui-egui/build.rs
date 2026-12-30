@@ -154,12 +154,18 @@ fn generate(json: &Value, people: &toml::Table) -> String {
         let display = field("display_name")
             .filter(|s| !s.trim().is_empty())
             .or_else(|| if synced { c.get("github_name").and_then(Value::as_str) } else { None });
+        // The sealed build has no profile links.
+        let profile = if std::env::var_os("CARGO_FEATURE_SNOOPI").is_some() {
+            String::new()
+        } else {
+            format!(".profile({:?})", format!("https://github.com/{login}"))
+        };
         let _ = writeln!(
             o,
-            "        Contributor::new({login:?}){}{}.profile({:?}).counts({}, {}).lines({}, {}).binary({}, {}).active({}, {}),",
+            "        Contributor::new({login:?}){}{}{}.counts({}, {}).lines({}, {}).binary({}, {}).active({}, {}),",
             name("display_name", display),
             name("real_name", field("real_name")),
-            format!("https://github.com/{login}"),
+            profile,
             n(&c, "prs"),
             n(&c, "commits"),
             n(&c, "lines_added"),

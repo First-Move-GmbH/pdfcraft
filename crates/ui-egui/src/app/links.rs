@@ -203,6 +203,11 @@ impl PdfCraftApp {
     /// (#90, #91). While one request is waiting, further ones are dropped, so a script can't
     /// queue up a stream of dialogs.
     pub fn request_document_url(&mut self, url: &str, origin: LinkOrigin) {
+        // The sealed build opens nothing; the address stays in the document.
+        if cfg!(feature = "snoopi") {
+            self.notify_tr("Links werden in diesem Editor nicht geöffnet.");
+            return;
+        }
         match pdfcraft_engine::links::document_url(url) {
             Ok(url) => {
                 if self.pending_link.is_none() && self.pending_remote_link.is_none() {

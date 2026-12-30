@@ -2440,7 +2440,6 @@ dependencies = [
 [[package]]
 name = "craft-settings"
 version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=6dc4623c5cd93888bba2a22743e715eee46ae3df#6dc4623c5cd93888bba2a22743e715eee46ae3df"
 dependencies = [
  "craft-atomic",
  "craft-host",
@@ -7230,6 +7229,7 @@ name = "pdfcraft-web"
 version = "0.23.1"
 dependencies = [
  "craft",
+ "craft-settings",
  "craft-web-api",
  "craft-web-host",
  "eframe",

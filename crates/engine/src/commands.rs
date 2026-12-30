@@ -481,10 +481,15 @@ pub const COMMANDS: &[CommandSpec] = &[
     c("prepress.hairlines", "Fix hairlines…", None, None, Modification, "minus"),
     c("page.properties", "Page properties…", PAGES, None, Modification, "info"),
     c("help.shortcuts", "Keyboard shortcuts", HELP, None, Nothing, "circle-help"),
+    #[cfg(not(feature = "snoopi"))]
     c("help.discord", "Join the ArtCraft Discord", HELP, None, Nothing, "messages-square"),
+    #[cfg(not(feature = "snoopi"))]
     c("help.app_page", "PdfCraft web page", HELP, None, Nothing, "globe"),
+    #[cfg(not(feature = "snoopi"))]
     c("help.github", "PdfCraft on GitHub", HELP, None, Nothing, "code-xml"),
+    #[cfg(not(feature = "snoopi"))]
     c("help.website", "ArtCraft website", HELP, None, Nothing, "open"),
+    #[cfg(not(feature = "snoopi"))]
     c("help.check_updates", "Check for updates…", HELP, None, Nothing, "cloud"),
     c("help.about", "About PdfCraft", HELP, None, Nothing, "info"),
 ];

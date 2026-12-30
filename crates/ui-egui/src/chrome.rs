@@ -131,7 +131,7 @@ fn title_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         .surface(SurfaceKind::Background)
         .trailing(|ui, _| {
             // One click to the community, from anywhere in the app (hidden in embedded mode, #2490).
-            if !embedded {
+            if cfg!(not(feature = "snoopi")) && !embedded {
                 Button::command("help.discord")
                     .variant(Variant::GHOST)
                     .label("Discord")

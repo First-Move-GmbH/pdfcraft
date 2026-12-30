@@ -9,6 +9,13 @@ publish = false
 [lints]
 workspace = true
 
+[features]
+# Sealed web editor (SNOOPI.md).
+snoopi = ["pdfcraft-ui-egui/snoopi", "dep:craft-settings", "craft-settings/snoopi"]
+# eframe's persistence writes to localStorage; the sealed build leaves it out (`--no-default-features`).
+default = ["persistence"]
+persistence = ["eframe/persistence"]
+
 [dependencies]
 pdfcraft-ui-egui = { workspace = true }
 # The framework, through its facade (contract head), with the UI runtime the canvas is installed with.
@@ -17,11 +24,12 @@ craft = { workspace = true, features = ["automation", "platform-browser", "ui", 
 # The page command API (storytold/craft-libs#413): window.pdfcraft over the UI control channel.
 craft-web-api = { git = "https://github.com/storytold/craft-libs", rev = "6dc4623c5cd93888bba2a22743e715eee46ae3df", version = "0.1.0" }
 craft-web-host = { git = "https://github.com/storytold/craft-libs", rev = "6dc4623c5cd93888bba2a22743e715eee46ae3df", version = "0.1.0" }
-eframe = { workspace = true, features = ["default_fonts", "glow", "persistence", "accesskit"] }
+eframe = { workspace = true, features = ["default_fonts", "glow", "accesskit"] }
 egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
 serde_json = { workspace = true }
+craft-settings = { git = "https://github.com/storytold/craft-libs", rev = "6dc4623c5cd93888bba2a22743e715eee46ae3df", version = "0.1.0", optional = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen-futures = "0.4"
-web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlCanvasElement", "HtmlElement", "Location", "Url", "UrlSearchParams", "Response", "Event", "MessageEvent", "EventTarget", "CustomEvent", "CustomEventInit"] }
+web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlCanvasElement", "HtmlElement", "Location", "Url", "UrlSearchParams", "Response", "Event", "MessageEvent", "KeyboardEvent", "EventTarget", "CustomEvent", "CustomEventInit"] }
 js-sys = "0.3"

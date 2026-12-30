@@ -8,6 +8,10 @@ license.workspace = true
 [lints]
 workspace = true
 
+[features]
+# Sealed web editor (SNOOPI.md).
+snoopi = []
+
 [dependencies]
 craft-docpath = { workspace = true }
 craft-font-catalog = { workspace = true }

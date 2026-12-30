@@ -5,8 +5,10 @@
 
 // PLAN: apps/pdfcraft-web/Cargo.toml needs `craft = { workspace = true, features = ["host", "platform", "ui", "web-host"] }`; the manifest is not in this set's Files table.
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(test, all(target_arch = "wasm32", not(feature = "snoopi"))))]
 mod api;
+#[cfg(all(target_arch = "wasm32", feature = "snoopi"))]
+mod snoopi;
 
 #[cfg(target_arch = "wasm32")]
 fn main() {
@@ -17,13 +19,21 @@ fn main() {
     let options = eframe::WebOptions { renderer: eframe::Renderer::Glow, ..Default::default() };
     wasm_bindgen_futures::spawn_local(async move {
         let Some(canvas) = app_canvas() else { return };
+        // Without a host page there is nothing to edit and nowhere to save.
+        #[cfg(feature = "snoopi")]
+        if !snoopi::seal(host::Bridge::connect(&canvas).is_some()) {
+            return;
+        }
         let started = eframe::WebRunner::new()
             .start(
                 canvas,
                 options,
                 Box::new(|cc| {
                     // `settings::open()` is a store over `craft::settings::LocalStorageFiles` on wasm32, with the former PrintCraft key migrated.
+                    #[cfg(not(feature = "snoopi"))]
                     let settings = pdfcraft_ui_egui::settings::open();
+                    #[cfg(feature = "snoopi")]
+                    let settings = snoopi::settings();
                     install_runtime(cc, startup_lang(settings.get().behavior.language.as_deref()))?;
                     let ctx = cc.egui_ctx.clone();
                     let wake = craft::host::Wake::new(move || ctx.request_repaint());
@@ -57,10 +67,11 @@ fn main() {
                     app.apply_settings(&settings.get());
                     app.attach_settings(settings);
                     // `?embedded`: hide external community links when framed without `allow-popups` (#2490).
-                    if query_flag("embedded") {
+                    if cfg!(feature = "snoopi") || query_flag("embedded") {
                         app.embedded = true;
                     }
                     // `?file=<url>` opens a PDF from a URL (same-origin or CORS-enabled).
+                    #[cfg(not(feature = "snoopi"))]
                     if let Some(url) = query_param("file") {
                         let opens = opens.clone();
                         let ctx = cc.egui_ctx.clone();
@@ -84,6 +95,8 @@ fn main() {
                     // same-origin page embedding PdfCraft in an iframe (such as the Nextcloud
                     // app), or `data-host="page"` on the canvas, a host that runs the module in
                     // its own document.
+                    #[cfg(feature = "snoopi")]
+                    let host_dirty = std::rc::Rc::new(std::cell::Cell::new(false));
                     if let Some(bridge) = app_canvas().as_ref().and_then(host::Bridge::connect) {
                         // `?author=`: the host's name for the user signs their comments,
                         // unless they chose a name in PdfCraft (the web default is "Guest").
@@ -95,6 +108,14 @@ fn main() {
                         bridge.listen(opens.clone());
                         app.host_save = Some(bridge.save_fn());
                         app.host_dirty = Some(bridge.dirty_fn());
+                        #[cfg(feature = "snoopi")]
+                        if let Some(mut report) = app.host_dirty.take() {
+                            let state = host_dirty.clone();
+                            app.host_dirty = Some(Box::new(move |dirty| {
+                                state.set(dirty);
+                                report(dirty);
+                            }));
+                        }
                         bridge.post_ready();
                     } else if query_param("host").as_deref() == Some("parent") {
                         eframe::web_sys::console::warn_1(
@@ -103,12 +124,15 @@ fn main() {
                     }
                     // `?control`: `window.pdfcraft`, the page's command API (`api`). Opt-in: the control
                     // channel keeps the accessibility tree of every frame.
+                    #[cfg(not(feature = "snoopi"))]
                     if query_param("control").is_some() {
                         craft::ui::runtime::windows::WindowHost::of(&cc.egui_ctx).keep_access_tree();
                         let (requests, receiver) = std::sync::mpsc::channel();
                         app.attach_control(craft::automation::ControlChannel::new(receiver));
                         api::install(requests, wake);
                     }
+                    #[cfg(feature = "snoopi")]
+                    let app = snoopi::Shell::new(app, cc.egui_ctx.clone(), host_dirty);
                     Ok(Box::new(app))
                 }),
             )
@@ -157,7 +181,7 @@ fn query_flag(key: &str) -> bool {
     params.has(key) && params.get(key).as_deref() != Some("0") && params.get(key).as_deref() != Some("false")
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(feature = "snoopi")))]
 async fn fetch_bytes(url: &str) -> Result<Vec<u8>, String> {
     use eframe::wasm_bindgen::JsCast;
     let window = web_sys::window().ok_or("no window")?;

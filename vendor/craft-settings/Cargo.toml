@@ -1,0 +1,38 @@
+# A copy of craft-libs crates/settings at 6dc4623 with one change, the `snoopi` feature
+# (vendor/README.md). Keep it at the `rev` the other craft-libs dependencies use.
+[package]
+autotests = false
+name = "craft-settings"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+description = "Shared settings storage for the Craft suite: platform folders, config.toml, atomic saves, recovery and migration"
+publish = false
+
+[features]
+# The in-memory `SettingsFiles` for tests in other crates (`craft_settings::testing`).
+testing = []
+# Sealed web build: the browser's localStorage is compiled out.
+snoopi = []
+
+[dependencies]
+craft-host = { git = "https://github.com/storytold/craft-libs", rev = "6dc4623c5cd93888bba2a22743e715eee46ae3df" }
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = { version = "1.1", default-features = false, features = ["std", "parse", "serde"] }
+toml_edit = { version = "0.25", features = ["serde"] }
+web-time = "1.1"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+craft-atomic = { git = "https://github.com/storytold/craft-libs", rev = "6dc4623c5cd93888bba2a22743e715eee46ae3df" }
+dirs = "7"
+
+[target.'cfg(all(unix, not(target_arch = "wasm32")))'.dependencies]
+rustix = { version = "1.1.6", default-features = false, features = ["std", "fs"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = ["DomException", "Storage", "Window"] }

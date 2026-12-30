@@ -227,6 +227,9 @@ const SIGN: &[&str] = &[
     "sign.panel",
 ];
 const WINDOW: &[&str] = &["view.next_tab", "view.previous_tab"];
+#[cfg(feature = "snoopi")]
+const HELP: &[&str] = &["help.shortcuts", SEP, "help.about"];
+#[cfg(not(feature = "snoopi"))]
 const HELP: &[&str] =
     &["help.shortcuts", SEP, "help.app_page", "help.github", "help.website", "help.discord", SEP, "help.check_updates", SEP, "help.about"];
 

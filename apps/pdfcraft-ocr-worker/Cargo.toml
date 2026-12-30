@@ -9,6 +9,10 @@ publish = false
 [lints]
 workspace = true
 
+[features]
+# The sealed build passes `--features snoopi` to every crate trunk builds; nothing differs here.
+snoopi = []
+
 [dependencies]
 pdfcraft-ocr = { workspace = true }
 

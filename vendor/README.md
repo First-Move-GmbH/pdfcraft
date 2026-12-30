@@ -223,3 +223,10 @@ resampled with its mask like any other image. Covered by
 | #5178 | Read OpenType-wrapped CFF programs for embedded simple fonts. | `open_type_cff_simple_font` |
 | #5199 | Preserve gray under nonseparable Color blending in vello_cpu. | `nonseparable_gray` |
 | #5228 | Blend supported isolated DeviceCMYK groups in their ink space. | `raster::tests::isolated_cmyk_groups` |
+
+## craft-settings
+
+`crates/settings` of storytold/craft-libs at `6dc4623`, without its tests, with one change: the
+feature `snoopi` compiles browser storage out (`src/files/items.rs`). Without the feature the code
+is upstream's. Patched in for every craft-libs dependency (`[patch."https://github.com/storytold/craft-libs"]`
+in the root manifest); refresh it whenever that `rev` moves.

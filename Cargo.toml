@@ -225,4 +225,8 @@ lopdf = { path = "vendor/lopdf" }
 vello_common = { path = "vendor/vello_common" }
 vello_cpu = { path = "vendor/vello_cpu" }
 
+# Sealed Snoopi web build: craft-settings without browser storage (vendor/README.md).
+[patch."https://github.com/storytold/craft-libs"]
+craft-settings = { path = "vendor/craft-settings" }
+
 # END port-kit framework patch
